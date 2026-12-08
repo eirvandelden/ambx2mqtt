@@ -196,6 +196,7 @@ journalctl --user -u ambx2mqtt -f
 | `cannot load such file -- libambx` | `bundle install` did not finish; run it again and watch for the `libambx` gem |
 | `the configuration does not say where the broker is` | the `broker:` block has no `host:`; see step 2 |
 | `1Password would not give up op://...` | 1Password is locked, or the reference is wrong. The message names the reference, never the password |
+| `reading op://... from 1Password timed out after 60 seconds` | 1Password is locked and did not answer. The daemon stops the read and exits, and the service starts it again. Unlock 1Password |
 | `the set ... would not open` | another program is holding the USB device, or it needs replugging. The daemon tries again next round |
 | lamps greyed out in Home Assistant | the set was unplugged, or the daemon stopped. Both report offline |
 | lamps gone from Home Assistant | the set has been unseen for two days and was forgotten. Plug it back in and it returns |

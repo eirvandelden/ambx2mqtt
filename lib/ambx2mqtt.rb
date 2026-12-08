@@ -27,6 +27,7 @@ module Ambx2mqtt
   end
 end
 
+require "ambx2mqtt/shell"
 require "ambx2mqtt/secret"
 require "ambx2mqtt/configuration"
 require "ambx2mqtt/clock"

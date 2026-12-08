@@ -8,8 +8,9 @@ module Ambx2mqtt
     ONE_PASSWORD_PREFIX = "op://".freeze
     ONE_PASSWORD = "op".freeze
     HIDDEN = "[secret]".freeze
+    READ_TIMEOUT = 60
 
-    def initialize(value, shell: Open3)
+    def initialize(value, shell: Shell.new)
       @value = value
       @shell = shell
     end
@@ -35,10 +36,11 @@ module Ambx2mqtt
     end
 
     def read_from_one_password
-      secret, status = @shell.capture2(ONE_PASSWORD, "read", "--no-newline", @value)
-      raise CannotReadSecret, "1Password would not give up #{@value}" unless status.success?
-
-      secret
+      @shell.output_of(ONE_PASSWORD, "read", "--no-newline", @value, within: READ_TIMEOUT)
+    rescue Shell::TimedOut
+      raise CannotReadSecret, "reading #{@value} from 1Password timed out after #{READ_TIMEOUT} seconds"
+    rescue Shell::Failed
+      raise CannotReadSecret, "1Password would not give up #{@value}"
     end
   end
 end

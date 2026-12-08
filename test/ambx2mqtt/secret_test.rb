@@ -22,11 +22,30 @@ class SecretTest < Minitest::Test
   end
 
   def test_a_secret_that_cannot_be_read_says_where_it_was_looking_and_not_what_it_found
-    secret = Ambx2mqtt::Secret.new(REFERENCE, shell: StandInShell.new("", success: false))
+    secret = Ambx2mqtt::Secret.new(REFERENCE, shell: StandInShell.new("hunter2", success: false))
 
     error = assert_raises(Ambx2mqtt::CannotReadSecret) { secret.reveal }
 
-    assert_includes error.message, REFERENCE
+    assert_includes error.message, "1Password would not give up #{REFERENCE}"
+    refute_includes error.message, "timed out"
+    refute_includes error.message, "hunter2"
+  end
+
+  def test_a_read_one_password_never_answers_is_given_up_naming_the_reference
+    secret = Ambx2mqtt::Secret.new(REFERENCE, shell: StandInShell.new("hunter2", times_out: true))
+
+    error = assert_raises(Ambx2mqtt::CannotReadSecret) { secret.reveal }
+
+    assert_equal "reading #{REFERENCE} from 1Password timed out after 60 seconds", error.message
+    refute_includes error.message, "hunter2"
+  end
+
+  def test_a_read_from_one_password_waits_at_most_a_minute
+    shell = StandInShell.new("hunter2")
+
+    Ambx2mqtt::Secret.new(REFERENCE, shell: shell).reveal
+
+    assert_equal 60, shell.within
   end
 
   def test_a_secret_never_shows_itself_when_it_is_printed
