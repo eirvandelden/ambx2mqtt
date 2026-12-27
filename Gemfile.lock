@@ -100,6 +100,7 @@ PLATFORMS
 
 DEPENDENCIES
   bundler-audit
+  ffi
   libambx!
   minitest
   mqtt-ccutrer
